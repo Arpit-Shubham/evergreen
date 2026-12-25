@@ -352,6 +352,19 @@ input[type=range]::-webkit-slider-thumb {
   <div id="locked-foot">Made with ❤️ for Shivangi</div>
 </div>
 
+<!-- Ask Name Before Sharing Modal -->
+<div id="name-modal" class="modal-bg">
+  <div class="modal">
+    <h3>Your name for the card</h3>
+    <div class="hint">We'll put <strong>"Send gifts to [Your Name]"</strong> on your story image and copy your tree link automatically.</div>
+    <label>Your name<input id="share-name-input" type="text" maxlength="30" placeholder="e.g. Shivangi"></label>
+    <div class="modal-row">
+      <button id="confirm-share" class="btn primary">Copy Link & Share Image</button>
+      <button class="btn close-modal">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- Send Gift Modal -->
 <div id="send-modal" class="modal-bg">
   <div class="modal">
@@ -409,6 +422,8 @@ let ownerUnlocked = false;
 const ownerKey = s => 'tree_owner_' + s;
 const getSavedCode = s => (s ? localStorage.getItem(ownerKey(s)) || '' : '');
 const saveCode = (s, c) => { if (s && c) localStorage.setItem(ownerKey(s), c); };
+const getOwnerName = () => localStorage.getItem('tree_owner_name') || '';
+const setOwnerName = n => { if (n) localStorage.setItem('tree_owner_name', n.trim()); };
 const shareUrl = () => (slug ? `${APP_URL}?t=${slug}` : APP_URL);
 
 const F = ['Mountains of Christmas','Cormorant Garamond','Playfair Display','Lobster','Dancing Script','Great Vibes','Caveat','Pacifico','DM Sans'];
@@ -489,9 +504,11 @@ function renderControls() {
   box.innerHTML = '';
   if (activeStep === 'Unlock') {
     const saved = getSavedCode(slug);
+    const savedName = getOwnerName();
     const g = document.createElement('div');
     g.className = 'grid';
     g.innerHTML = `
+      <label>Your name (for story card)<input id="owner-name-field" type="text" maxlength="30" value="${savedName}" placeholder="e.g. Shivangi"></label>
       <label>Gifts unlock date<input id="unlock" type="datetime-local" value="${s.unlock || '2026-12-25T00:00'}"></label>
       <label>Owner code (saved here)
         <div class="code-row">
@@ -501,6 +518,7 @@ function renderControls() {
       </label>
     `;
     box.append(g);
+    $('owner-name-field').oninput = e => setOwnerName(e.target.value);
     $('unlock').onchange = e => { s.unlock = e.target.value; persist(); };
     $('copy-code-inline').onclick = () => copyText($('code').value, 'Owner code copied!');
     return;
@@ -770,9 +788,17 @@ el.addEventListener('touchmove', e => {
 el.addEventListener('touchend', () => pinch = null);
 
 async function copyText(t, okMsg) {
-  if (!t) return say('Nothing to copy yet.');
-  try { await navigator.clipboard.writeText(t); say(okMsg); }
-  catch { say(t); }
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); if (okMsg) say(okMsg); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch {}
+    ta.remove();
+    if (okMsg) say(okMsg);
+  }
 }
 
 $('undo').onclick = () => { if (hist.length) { s = JSON.parse(hist.pop()); renderControls(); apply(); } };
@@ -803,7 +829,6 @@ async function load() {
   } catch (e) { say(e.message); }
 }
 
-// Auto-save tree if new, or update if already owned on this device
 async function ensureSaved() {
   const unlockIso = new Date((s.unlock || '2026-12-25T00:00')).toISOString();
   const payload = { p_design: s, p_unlock: unlockIso };
@@ -825,10 +850,9 @@ async function ensureSaved() {
   return code;
 }
 
-// Generate zoomed-in 1080x1920 Story Card with QR + "Send gift now" pointer
-function makeStoryBlob(url) {
+// Generate zoomed-in 1080x1920 Story Card with QR + white "Send gifts to [Name]" + arrow
+function makeStoryBlob(url, ownerName) {
   return new Promise(resolve => {
-    // Temporarily zoom camera in for a lush, prominent tree snapshot
     const prevPos = C.position.clone();
     const prevRot = world.rotation.y;
     const prevAspect = C.aspect;
@@ -839,7 +863,7 @@ function makeStoryBlob(url) {
     R.setSize(snapW, snapH, false);
     C.aspect = snapW / snapH;
     C.updateProjectionMatrix();
-    C.position.set(0, 2.75, 6.2); // zoomed-in framing
+    C.position.set(0, 2.75, 6.2);
     C.lookAt(0, 2.15, 0);
     R.render(S, C);
 
@@ -850,7 +874,7 @@ function makeStoryBlob(url) {
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1920);
 
     // Draw zoomed-in tree
-    ctx.drawImage(R.domElement, 0, 180, snapW, snapH);
+    ctx.drawImage(R.domElement, 0, 170, snapW, snapH);
 
     // Restore live viewport
     R.setSize(prevSize.x, prevSize.y, false);
@@ -865,38 +889,43 @@ function makeStoryBlob(url) {
     ctx.shadowColor = 'rgba(0,0,0,0.45)';
     ctx.shadowBlur = 18;
     ctx.font = `700 84px "${s.hfont}", serif`;
-    ctx.fillText(s.name, 540, 165);
+    ctx.fillText(s.name, 540, 155);
     ctx.shadowBlur = 0;
 
     // QR Code Card
     const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
     const count = qr.getModuleCount(), cell = 8, qrSize = count * cell;
-    const qrX = 540 - qrSize/2, qrY = 1480;
+    const qrX = 540 - qrSize/2, qrY = 1495;
 
-    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.fillStyle = 'rgba(255,255,255,0.97)';
     ctx.beginPath(); ctx.roundRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48, 28); ctx.fill();
     ctx.fillStyle = '#0a1230';
     for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) {
       if (qr.isDark(r, c)) ctx.fillRect(qrX + c*cell, qrY + r*cell, cell, cell);
     }
 
-    // "Send gift now" callout + curved arrow pointing to QR
-    ctx.fillStyle = '#ffe082';
-    ctx.font = '700 44px "DM Sans", sans-serif';
-    ctx.fillText('Send gift now', 540, qrY - 72);
+    // White "Send gifts to [Name]" text + arrow pointing down to QR
+    const label = ownerName ? `Send gifts to ${ownerName}` : 'Send gifts now';
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 14;
+    ctx.font = '700 48px "DM Sans", sans-serif';
+    ctx.fillText(label, 540, qrY - 90);
+    ctx.shadowBlur = 0;
 
-    ctx.strokeStyle = '#ffe082';
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 8;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(540, qrY - 56);
-    ctx.lineTo(540, qrY - 30);
-    ctx.moveTo(524, qrY - 46);
-    ctx.lineTo(540, qrY - 28);
-    ctx.lineTo(556, qrY - 46);
+    ctx.moveTo(540, qrY - 72);
+    ctx.lineTo(540, qrY - 34);
+    ctx.moveTo(520, qrY - 52);
+    ctx.lineTo(540, qrY - 32);
+    ctx.lineTo(560, qrY - 52);
     ctx.stroke();
 
-    // URL footer text inside card
+    // Small URL text beneath QR
     ctx.fillStyle = 'rgba(255,255,255,0.88)';
     ctx.font = '500 28px "DM Sans", sans-serif';
     ctx.fillText(url.replace(/^https?:\/\//, ''), 540, qrY + qrSize + 72);
@@ -905,8 +934,7 @@ function makeStoryBlob(url) {
   });
 }
 
-// Single Share Button: Save -> Build Story Card -> Native Share Sheet with link in caption
-$('share-btn').onclick = async () => {
+async function performShare(ownerName) {
   const btn = $('share-btn');
   const orig = btn.textContent;
   btn.textContent = 'Preparing…';
@@ -914,27 +942,24 @@ $('share-btn').onclick = async () => {
   try {
     await ensureSaved();
     const url = shareUrl();
-    const caption = `🎄 ${s.name}\nSend me a sealed gift under my 3D tree: ${url}`;
-    const blob = await makeStoryBlob(url);
+
+    // 1. Copy link to clipboard immediately
+    await copyText(url, 'Link copied! Opening image share…');
+
+    // 2. Build Story Card image
+    const blob = await makeStoryBlob(url, ownerName);
     const file = new File([blob], 'christmas-tree.png', { type: 'image/png' });
 
+    // 3. Share ONLY the image file so mobile apps never replace it with a text link
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        files: [file],
-        title: s.name,
-        text: caption
-      });
-      say('Ready to share! Link is already in your caption.');
-    } else if (navigator.share) {
-      await navigator.share({ title: s.name, text: caption, url });
-      say('Link shared!');
+      await navigator.share({ files: [file] });
+      say('Image shared! Tree link is copied to your clipboard.');
     } else {
-      // Desktop fallback: download image + copy caption link
       const a = document.createElement('a');
       a.download = 'christmas-tree.png';
       a.href = URL.createObjectURL(blob);
       a.click();
-      await copyText(url, 'Story card downloaded & link copied!');
+      say('Story image downloaded & tree link copied to clipboard!');
     }
   } catch (e) {
     if (e.name !== 'AbortError') say(e.message || 'Could not share.');
@@ -942,6 +967,26 @@ $('share-btn').onclick = async () => {
     btn.textContent = orig;
     btn.disabled = false;
   }
+}
+
+// Single Share Button: ask name once if not saved, otherwise share right away
+$('share-btn').onclick = () => {
+  const savedName = getOwnerName();
+  if (!savedName) {
+    $('share-name-input').value = '';
+    $('name-modal').classList.add('open');
+    setTimeout(() => $('share-name-input').focus(), 50);
+  } else {
+    performShare(savedName);
+  }
+};
+
+$('confirm-share').onclick = () => {
+  const name = $('share-name-input').value.trim();
+  if (!name) return $('share-name-input').focus();
+  setOwnerName(name);
+  $('name-modal').classList.remove('open');
+  performShare(name);
 };
 
 // Modals
