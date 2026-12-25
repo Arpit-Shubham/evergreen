@@ -56,28 +56,6 @@ body {
   pointer-events: none;
   line-height: 1.1;
 }
-.top-btn {
-  pointer-events: auto;
-  position: fixed;
-  top: calc(10px + env(safe-area-inset-top));
-  right: 12px;
-  z-index: 25;
-  background: var(--glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--glass-border);
-  color: var(--ink);
-  padding: 7px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  display: none;
-  align-items: center;
-  gap: 5px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-}
-.top-btn:active { transform: scale(0.96); }
 
 /* Stage */
 #stage {
@@ -409,7 +387,6 @@ input[type=range]::-webkit-slider-thumb {
 <div id="topbar">
   <h1 id="title"></h1>
 </div>
-<button id="owner-btn" class="top-btn">🔑 Owner</button>
 
 <div id="stage"></div>
 
@@ -477,20 +454,6 @@ input[type=range]::-webkit-slider-thumb {
       <button class="btn close-modal">Close</button>
     </div>
     <p id="send-msg" class="hint" style="margin:0;white-space:pre-wrap;"></p>
-  </div>
-</div>
-
-<!-- Owner Switch-Device Modal (only for recipients/other devices) -->
-<div id="owner-modal" class="modal-bg">
-  <div class="modal">
-    <h3>🔑 Owner Access</h3>
-    <div class="hint">Already on the creator's device? It unlocks automatically. Use this only on a new device.</div>
-    <label>Owner code<input id="owner-code" type="text" placeholder="Paste owner code"></label>
-    <div class="modal-row">
-      <button id="unlock-edit" class="btn primary">Open My Tree</button>
-      <button class="btn close-modal">Close</button>
-    </div>
-    <p id="owner-msg" class="hint" style="margin:0;white-space:pre-wrap;"></p>
   </div>
 </div>
 
@@ -578,8 +541,6 @@ const G = {
     ['anim','Animation','Twinkle',['Steady','Twinkle','Wave','Multicolour','Off']],
     ['bulbs','Light bulbs',150,[0,250]],
     ['speed','Speed',4,[1,12]],
-    ['garland','Garland','Beaded',['Beaded','Ribbon','Tinsel','Off']],
-    ['garlandc','Garland colour','#f6d365'],
     ['top','Topper','Star',['Star','Heart','Crystal','Ring','None']],
     ['topc','Topper colour','#ffe082']
   ],
@@ -704,7 +665,6 @@ function applyMode() {
   const isRecipient = !!slug && !ownerUnlocked;
   $('editor').style.display = isRecipient ? 'none' : 'flex';
   $('recipient-dock').style.display = isRecipient ? 'flex' : 'none';
-  $('owner-btn').style.display = (slug && !ownerUnlocked) ? 'flex' : 'none';
   setTimeout(resizeStage, 20);
 }
 
@@ -946,32 +906,6 @@ function build() {
     orn(q.p, ALL_SHAPES.includes(q.s) ? q.s : 'Ball', q.c).userData.i = i;
   });
 
-  if (s.garland !== 'Off') {
-    const pts = [];
-    const turns = 4.2;
-    const samples = 128;
-    for (let i = 0; i <= samples; i++) {
-      const f = i / samples;
-      const a = f * Math.PI * 2 * turns;
-      const r = W * (1 - f * 0.88) * 0.98 + 0.07;
-      pts.push(new T.Vector3(Math.cos(a) * r, 0.62 + f * (H * 0.88), Math.sin(a) * r));
-    }
-    const curve = new T.CatmullRomCurve3(pts);
-    const tubeGeo = new T.TubeGeometry(curve, 140, s.garland === 'Tinsel' ? 0.052 : 0.034, 10, false);
-    const gMat = s.garland === 'Ribbon'
-      ? new T.MeshStandardMaterial({ color: s.garlandc, metalness: 0.55, roughness: 0.28 })
-      : new T.MeshStandardMaterial({ color: s.garlandc, metalness: 0.9, roughness: 0.16 });
-    tree.add(new T.Mesh(tubeGeo, gMat));
-
-    if (s.garland === 'Beaded') {
-      const beadGeo = new T.SphereGeometry(0.052, 12, 12);
-      for (let i = 0; i <= 52; i++) {
-        const pt = curve.getPoint(i / 52);
-        add(beadGeo, i % 2 === 0 ? gMat : ribbonMat, pt.x, pt.y, pt.z);
-      }
-    }
-  }
-
   const bg = new T.SphereGeometry(0.032, 12, 12);
   if (s.anim !== 'Off') {
     for (let i=0;i<s.bulbs;i++) {
@@ -1093,7 +1027,7 @@ $('undo').onclick = () => { if (hist.length) { s = { ...def, ...JSON.parse(hist.
 $('reset').onclick = () => { hist.push(JSON.stringify(s)); s = { ...def }; renderControls(); apply(); };
 $('rand').onclick = () => {
   hist.push(JSON.stringify(s));
-  ['sky1','sky2','leaf','basec','c1','c2','c3','garlandc','light','topc'].forEach(k => s[k] = '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'));
+  ['sky1','sky2','leaf','basec','c1','c2','c3','light','topc'].forEach(k => s[k] = '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'));
   renderControls(); apply();
 };
 
@@ -1310,7 +1244,6 @@ $('share-img-now').onclick = async () => {
 document.querySelectorAll('.close-modal').forEach(b => b.onclick = () => document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')));
 $('open-send').onclick = () => $('send-modal').classList.add('open');
 $('make-own').onclick = () => { location.href = APP_URL; };
-$('owner-btn').onclick = () => $('owner-modal').classList.add('open');
 
 $('send-submit').onclick = async () => {
   try {
@@ -1336,16 +1269,6 @@ $('del-gift').onclick = async () => {
     await load(false);
     $('send-msg').textContent = ok ? 'Gift deleted.' : 'Could not delete (over 24h or already gone).';
   } catch (e) { $('send-msg').textContent = e.message; }
-};
-
-$('unlock-edit').onclick = () => {
-  const code = $('owner-code').value.trim();
-  if (!code) return $('owner-msg').textContent = 'Enter your owner code first.';
-  saveCode(slug, code);
-  ownerUnlocked = true;
-  $('owner-modal').classList.remove('open');
-  applyMode();
-  activeStep = 'Gifts'; renderSteps(); renderControls();
 };
 
 renderSteps();
