@@ -10,7 +10,6 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://evergreen-one-bice.vercel.app/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 36,15 47,15 38,22 41,33 32,26 23,33 26,22 17,15 28,15' fill='%23ffd58a'/%3E%3Cpolygon points='32,18 14,40 50,40' fill='%231d6a42'/%3E%3Cpolygon points='32,30 10,54 54,54' fill='%23155233'/%3E%3Crect x='27' y='54' width='10' height='8' rx='1' fill='%236b3f22'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23081028'/%3E%3Cpolygon points='32,7 35,16 44,16 37,22 39,31 32,26 25,31 27,22 20,16 29,16' fill='%23ffd58a'/%3E%3Cpolygon points='32,20 17,39 47,39' fill='%231d6a42'/%3E%3Cpolygon points='32,31 13,52 51,52' fill='%23155233'/%3E%3Crect x='27' y='52' width='10' height='7' fill='%236b3f22'/%3E%3C/svg%3E">  
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Mountains+of+Christmas:wght@700&family=Playfair+Display:wght@500;700&family=Lobster&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Caveat:wght@600;700&family=Pacifico&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -251,6 +250,23 @@ input[type=range]::-webkit-slider-thumb {
   margin-bottom: 8px;
   font-size: 13px;
   user-select: text;
+  position: relative;
+  overflow: hidden;
+}
+.gift-item.unlocking {
+  animation: giftShake 0.48s ease-in-out, giftGlow 0.7s ease-out;
+  border-color: #ffe082;
+}
+@keyframes giftShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-5px) rotate(-1.5deg); }
+  45% { transform: translateX(5px) rotate(1.5deg); }
+  70% { transform: translateX(-3px) rotate(-0.8deg); }
+  90% { transform: translateX(3px) rotate(0.8deg); }
+}
+@keyframes giftGlow {
+  0% { box-shadow: 0 0 0 0 rgba(255, 224, 130, 0.85); }
+  100% { box-shadow: 0 0 24px 6px rgba(255, 224, 130, 0); }
 }
 .gift-item-top {
   display: flex;
@@ -273,6 +289,11 @@ input[type=range]::-webkit-slider-thumb {
   border-top: 1px dashed rgba(255,255,255,0.18);
   line-height: 1.45;
   color: #fff;
+  animation: msgReveal 0.35s ease-out;
+}
+@keyframes msgReveal {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* Locked Footer (Creator Mode Only) */
@@ -415,12 +436,11 @@ input[type=range]::-webkit-slider-thumb {
     <img id="share-preview" alt="Story card preview">
     <ol class="steps-list">
       <li><strong>Link copied</strong> to your clipboard.</li>
-      <li>Tap <strong>Share Image</strong> to pick your app.</li>
-      <li>Post it and paste the link if you like!</li>
+      <li>Tap <strong>Share Image</strong> to download the story card.</li>
+      <li>Share the downloaded image wherever you want and paste the link!</li>
     </ol>
     <div class="modal-row">
-      <button id="native-share-now" class="btn primary">Share Image</button>
-      <button id="save-img-now" class="btn">Save Image</button>
+      <button id="share-img-now" class="btn primary">Share Image</button>
       <button class="btn close-modal">Done</button>
     </div>
   </div>
@@ -471,9 +491,9 @@ const say = t => { $('msg').textContent = t; };
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let slug = new URLSearchParams(location.search).get('t');
-let gifts = [];          // public list: { id, sender, color }
-let unlockedMap = {};    // index -> message (when creator manually unlocks)
-let unlockedAll = false;
+let gifts = [];
+let unlockedMap = {};
+let animatingGiftIds = new Set();
 let ownerUnlocked = !!(slug && localStorage.getItem('tree_owner_' + slug));
 let lastStoryBlob = null;
 let lastStoryUrl = '';
@@ -545,8 +565,6 @@ if (!slug) {
   try { s = { ...def, ...JSON.parse(localStorage.tree || '{}') }; } catch (e) {}
 }
 
-// Step-by-step UI
-const stepKeys = Object.keys(G);
 function renderSteps() {
   $('steps').innerHTML = '';
   const giftLabel = `Gifts (${gifts.length})`;
@@ -588,12 +606,13 @@ function renderControls() {
     }
     gifts.forEach((g, idx) => {
       const card = document.createElement('div');
-      card.className = 'gift-item';
+      const isAnim = animatingGiftIds.has(idx);
+      card.className = 'gift-item' + (isAnim ? ' unlocking' : '');
       const isOpen = unlockedMap[idx] !== undefined;
       card.innerHTML = `
         <div class="gift-item-top">
           <div><span class="gift-dot" style="background:${g.color || '#c8243f'}"></span><strong>${esc(g.sender)}</strong></div>
-          ${isOpen ? `<span class="hint" style="color:#ffe082">Unlocked</span>` : `<button class="btn" style="padding:4px 10px;font-size:11px;" data-idx="${idx}">Unlock</button>`}
+          ${isOpen ? `<span class="hint" style="color:#ffe082">Unlocked</span>` : `<button class="btn" style="padding:4px 10px;font-size:11px;" data-idx="${idx}">${isAnim ? 'Opening…' : 'Unlock'}</button>`}
         </div>
         ${isOpen ? `<div class="gift-msg">${esc(unlockedMap[idx])}</div>` : ''}
       `;
@@ -623,6 +642,8 @@ function renderControls() {
   }
   box.append(g);
 }
+
+const stepKeys = Object.keys(G);
 
 function esc(str) {
   return String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -688,7 +709,6 @@ function makeGlowTex() {
   return new T.CanvasTexture(c);
 }
 
-// Realistic gift-wrap canvas texture (diagonal subtle pattern + sheen)
 const wrapTexCache = {};
 function makeGiftWrapTex(hex) {
   if (wrapTexCache[hex]) return wrapTexCache[hex];
@@ -696,13 +716,11 @@ function makeGiftWrapTex(hex) {
   const ctx = c.getContext('2d');
   ctx.fillStyle = hex;
   ctx.fillRect(0, 0, 128, 128);
-  // Subtle foil diagonal stripes
   ctx.strokeStyle = 'rgba(255,255,255,0.16)';
   ctx.lineWidth = 6;
   for (let i = -128; i < 256; i += 24) {
     ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 128, 128); ctx.stroke();
   }
-  // Tiny festive gold sparkles
   ctx.fillStyle = 'rgba(255,225,140,0.35)';
   for (let i = 0; i < 22; i++) {
     ctx.beginPath();
@@ -726,7 +744,6 @@ let tree, bulbs = [], halos = [], snow, stars, boxes = [];
 const add = (g, m, x=0, y=0, z=0, p=tree) => { const o = new T.Mesh(g, m); o.position.set(x,y,z); p.add(o); return o; };
 const cyl = (a,b,h,n=32) => new T.CylinderGeometry(a,b,h,n);
 
-// Build a real-world wrapped gift box with crossed ribbon + top bow
 function createGiftBox(color, sender) {
   const grp = new T.Group();
   const sz = 0.34;
@@ -737,7 +754,6 @@ function createGiftBox(color, sender) {
   body.position.y = sz * 0.43;
   grp.add(body);
 
-  // Crossed ribbons
   const r1 = new T.Mesh(new T.BoxGeometry(sz + 0.015, sz * 0.88, 0.055), ribbonMat);
   r1.position.y = sz * 0.43;
   grp.add(r1);
@@ -745,7 +761,6 @@ function createGiftBox(color, sender) {
   r2.position.y = sz * 0.43;
   grp.add(r2);
 
-  // Bow loops on top
   const loopGeo = new T.TorusGeometry(0.055, 0.018, 8, 16);
   const b1 = new T.Mesh(loopGeo, ribbonMat);
   b1.position.set(-0.045, sz * 0.86 + 0.04, 0);
@@ -866,7 +881,6 @@ function build() {
     tree.add(halo);
   }
 
-  // Wrapped 3D gift boxes around the base
   boxes = gifts.map((g, i) => {
     const a = i * 2.25 + 0.4, r = 1.25 + (i % 3) * 0.28;
     const gb = createGiftBox(g.color || '#c8243f', g.sender);
@@ -901,7 +915,6 @@ function resizeStage() {
 }
 new ResizeObserver(resizeStage).observe($('stage'));
 
-// Pointer controls
 let dist = 9.0, down = null, last = null, pinch = null;
 const el = R.domElement;
 el.onpointerdown = e => { down = last = e; el.setPointerCapture(e.pointerId); };
@@ -967,7 +980,6 @@ $('rand').onclick = () => {
   renderControls(); apply();
 };
 
-// Supabase RPC
 async function rpc(f, a) {
   const { data, error } = await db.rpc(f, a);
   if (error) throw new Error(error.message);
@@ -996,7 +1008,6 @@ async function load(silent = false) {
   } catch (e) { if (!silent) say(e.message); }
 }
 
-// Poll for new gifts every 5 seconds so creator sees gifts in real time
 setInterval(() => { if (slug) load(true); }, 5000);
 
 async function unlockGifts(all, singleIdx) {
@@ -1004,14 +1015,21 @@ async function unlockGifts(all, singleIdx) {
     const code = getSavedCode(slug);
     if (!code) return say('Open this tree from the device that created it.');
     const list = await rpc('open_gifts', { p_slug: slug, p_code: code });
-    if (all) {
-      list.forEach((g, i) => unlockedMap[i] = g.message);
-      unlockedAll = true;
-    } else if (list[singleIdx]) {
-      unlockedMap[singleIdx] = list[singleIdx].message;
-    }
+    const targets = all ? list.map((_, i) => i) : [singleIdx];
+
+    targets.forEach(i => { if (list[i]) animatingGiftIds.add(i); });
+    renderControls();
+
+    await new Promise(resolve => setTimeout(resolve, 520));
+
+    targets.forEach(i => {
+      animatingGiftIds.delete(i);
+      if (list[i]) unlockedMap[i] = list[i].message;
+    });
     renderControls();
   } catch (e) {
+    animatingGiftIds.clear();
+    renderControls();
     say(e.message || 'Could not unlock gifts.');
   }
 }
@@ -1034,7 +1052,6 @@ async function ensureSaved() {
   return code;
 }
 
-// Generate full-bleed 1080x1920 Story Card: smaller centered tree + QR directly on sky space + curved arrow
 function makeStoryBlob(url, ownerName) {
   return new Promise(resolve => {
     const prevPos = C.position.clone();
@@ -1043,18 +1060,16 @@ function makeStoryBlob(url, ownerName) {
     const prevSize = new T.Vector2();
     R.getSize(prevSize);
 
-    // Render full 1080x1920 transparent 3D scene zoomed out properly
     R.setSize(1080, 1920, false);
     C.aspect = 1080 / 1920;
     C.updateProjectionMatrix();
-    C.position.set(0, 2.55, 11.4); // Full tree + star + snowy ground + gifts framed cleanly
-    C.lookAt(0, 1.35, 0);          // Push tree slightly upward to leave space for QR on the same canvas
+    C.position.set(0, 2.55, 11.4);
+    C.lookAt(0, 1.35, 0);
     R.render(S, C);
 
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
     const ctx = cv.getContext('2d');
 
-    // Continuous night-sky gradient (no separate dark-blue block!)
     const bg = ctx.createRadialGradient(540, 620, 80, 540, 960, 1280);
     bg.addColorStop(0, s.sky2);
     bg.addColorStop(0.68, s.sky1);
@@ -1062,17 +1077,14 @@ function makeStoryBlob(url, ownerName) {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    // Composite full 3D scene directly onto continuous sky
     ctx.drawImage(R.domElement, 0, 0, 1080, 1920);
 
-    // Restore live viewport
     R.setSize(prevSize.x, prevSize.y, false);
     C.aspect = prevAspect;
     C.updateProjectionMatrix();
     C.position.copy(prevPos);
     world.rotation.y = prevRot;
 
-    // Heading
     ctx.fillStyle = s.ink;
     ctx.textAlign = 'center';
     ctx.shadowColor = 'rgba(0,0,0,0.5)';
@@ -1081,7 +1093,6 @@ function makeStoryBlob(url, ownerName) {
     ctx.fillText(s.name, 540, 175);
     ctx.shadowBlur = 0;
 
-    // QR Code directly inside the scene's lower snow/sky area
     const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
     const count = qr.getModuleCount(), cell = 7, qrSize = count * cell;
     const qrX = 540 - qrSize/2, qrY = 1480;
@@ -1097,7 +1108,6 @@ function makeStoryBlob(url, ownerName) {
       if (qr.isDark(r, c)) ctx.fillRect(qrX + c*cell, qrY + r*cell, cell, cell);
     }
 
-    // Stylish "Send gifts to [Name]" + smooth curved arrow pointing to QR
     const label = ownerName ? `Send gifts to ${ownerName}` : 'Send gifts now';
     ctx.fillStyle = '#ffffff';
     ctx.shadowColor = 'rgba(0,0,0,0.55)';
@@ -1106,7 +1116,6 @@ function makeStoryBlob(url, ownerName) {
     ctx.fillText(label, 505, qrY - 72);
     ctx.shadowBlur = 0;
 
-    // Smooth curved arrow swooping from right side of text down to top-right of QR
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 6.5;
     ctx.lineCap = 'round';
@@ -1115,14 +1124,12 @@ function makeStoryBlob(url, ownerName) {
     ctx.moveTo(745, qrY - 92);
     ctx.quadraticCurveTo(800, qrY - 58, 705, qrY - 18);
     ctx.stroke();
-    // Arrowhead
     ctx.beginPath();
     ctx.moveTo(725, qrY - 40);
     ctx.lineTo(702, qrY - 17);
     ctx.lineTo(732, qrY - 8);
     ctx.stroke();
 
-    // Small clean URL beneath QR
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.font = '500 26px "DM Sans", sans-serif';
     ctx.fillText(url.replace(/^https?:\/\//, ''), 540, qrY + qrSize + 58);
@@ -1145,7 +1152,7 @@ async function prepareSharePopup(ownerName) {
     lastStoryBlob = blob;
     $('share-preview').src = URL.createObjectURL(blob);
     $('share-modal').classList.add('open');
-    say('Link copied! Pick how to share below.');
+    say('Link copied! Tap Share Image to download.');
   } catch (e) {
     say(e.message || 'Could not prepare share card.');
   } finally {
@@ -1173,34 +1180,17 @@ $('confirm-share').onclick = () => {
   prepareSharePopup(name);
 };
 
-// Trigger native share sheet directly from user click (retry approach)
-$('native-share-now').onclick = async () => {
+// Swapped: Share Image downloads the story card and keeps the link copied
+$('share-img-now').onclick = async () => {
   if (!lastStoryBlob) return;
-  const file = new File([lastStoryBlob], 'christmas-tree.png', { type: 'image/png' });
-  try {
-    await copyText(lastStoryUrl, '');
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file] });
-    } else if (navigator.share) {
-      await navigator.share({ title: s.name, url: lastStoryUrl });
-    } else {
-      $('save-img-now').click();
-    }
-  } catch (e) {
-    if (e.name !== 'AbortError') say('Tap Save Image to download it.');
-  }
-};
-
-$('save-img-now').onclick = () => {
-  if (!lastStoryBlob) return;
+  await copyText(lastStoryUrl, '');
   const a = document.createElement('a');
-  a.download = 'christmas-tree.png';
+  a.download = 'christmas-tree-story.png';
   a.href = URL.createObjectURL(lastStoryBlob);
   a.click();
-  say('Saved! Post it anywhere and paste your copied link.');
+  say('Story card downloaded & link copied!');
 };
 
-// Modals
 document.querySelectorAll('.close-modal').forEach(b => b.onclick = () => document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')));
 $('open-send').onclick = () => $('send-modal').classList.add('open');
 $('make-own').onclick = () => { location.href = APP_URL; };
@@ -1242,14 +1232,12 @@ $('unlock-edit').onclick = () => {
   activeStep = 'Gifts'; renderSteps(); renderControls();
 };
 
-// Init
 renderSteps();
 renderControls();
 applyMode();
 apply();
 if (slug) load(false);
 
-// Render Loop
 const multi = ['#ff4d5a','#5dff8f','#55aaff','#ffd34d'];
 R.setAnimationLoop(t => {
   const aspectFactor = Math.max(1, 0.78 / Math.max(0.4, C.aspect));
