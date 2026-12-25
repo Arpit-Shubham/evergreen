@@ -6,18 +6,20 @@
 <title>Evergreen 3D Christmas Tree</title>
 <meta name="description" content="Design a 3D Christmas tree, share it, and collect sealed gifts.">
 <meta property="og:title" content="Evergreen 3D Christmas Tree">
-<meta property="og:description" content="Open this 3D Christmas tree and leave a sealed gift!">
+<meta property="og:description" content="Open this 3D Christmas tree and leave a gift!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://evergreen-one-bice.vercel.app/">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Mountains+of+Christmas:wght@700&family=Playfair+Display:wght@500;700&family=Lobster&family=Dancing+Script:wght@600&family=Great+Vibes&family=Caveat:wght@600&family=Pacifico&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 36,15 47,15 38,22 41,33 32,26 23,33 26,22 17,15 28,15' fill='%23ffd58a'/%3E%3Cpolygon points='32,18 14,40 50,40' fill='%231d6a42'/%3E%3Cpolygon points='32,30 10,54 54,54' fill='%23155233'/%3E%3Crect x='27' y='54' width='10' height='8' rx='1' fill='%236b3f22'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23081028'/%3E%3Cpolygon points='32,7 35,16 44,16 37,22 39,31 32,26 25,31 27,22 20,16 29,16' fill='%23ffd58a'/%3E%3Cpolygon points='32,20 17,39 47,39' fill='%231d6a42'/%3E%3Cpolygon points='32,31 13,52 51,52' fill='%23155233'/%3E%3Crect x='27' y='52' width='10' height='7' fill='%236b3f22'/%3E%3C/svg%3E">  
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Mountains+of+Christmas:wght@700&family=Playfair+Display:wght@500;700&family=Lobster&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Caveat:wght@600;700&family=Pacifico&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --ink: #f7f0df;
-  --glass: rgba(12, 20, 44, 0.62);
+  --glass: rgba(12, 20, 44, 0.66);
   --glass-border: rgba(255, 255, 255, 0.16);
   --accent: #f5c96a;
   --accent-ink: #1a1305;
-  --ed: 34vh;
+  --ed: 35vh;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -43,12 +45,12 @@ body {
   z-index: 20;
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: center;
   padding: calc(10px + env(safe-area-inset-top)) 14px 6px;
   pointer-events: none;
 }
 #title {
-  margin: 0 auto;
+  margin: 0;
   text-align: center;
   font-size: clamp(22px, 5vw, 38px);
   text-shadow: 0 2px 18px rgba(0,0,0,0.55), 0 0 28px rgba(255,213,138,0.28);
@@ -93,7 +95,7 @@ canvas { display: block; width: 100%; height: 100%; outline: none; }
   position: relative;
   z-index: 15;
   height: var(--ed);
-  min-height: 205px;
+  min-height: 215px;
   max-height: 70dvh;
   background: var(--glass);
   backdrop-filter: blur(22px) saturate(140%);
@@ -152,7 +154,7 @@ label {
   font-weight: 500;
   opacity: 0.92;
 }
-input[type=text], input[type=password], input[type=datetime-local], select, textarea {
+input[type=text], input[type=password], select, textarea {
   font: inherit;
   font-size: 13px;
   padding: 7px 10px;
@@ -227,17 +229,51 @@ input[type=range]::-webkit-slider-thumb {
   line-height: 1.4;
   white-space: pre-wrap;
   user-select: text;
-  margin: 6px 0 0;
+  margin: 5px 0 0;
   opacity: 0.95;
-  max-height: 90px;
+  max-height: 70px;
   overflow-y: auto;
 }
-.code-row {
+
+/* Gift Log inside Creator Studio */
+.gifts-header {
   display: flex;
-  gap: 6px;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
 }
-.code-row input { flex: 1; user-select: text; }
+.gift-item {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  user-select: text;
+}
+.gift-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gift-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 1px solid rgba(255,255,255,0.5);
+}
+.gift-msg {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255,255,255,0.18);
+  line-height: 1.45;
+  color: #fff;
+}
 
 /* Locked Footer (Creator Mode Only) */
 #locked-foot {
@@ -284,7 +320,7 @@ input[type=range]::-webkit-slider-thumb {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(5, 8, 20, 0.65);
+  background: rgba(5, 8, 20, 0.68);
   backdrop-filter: blur(8px);
   display: none;
   align-items: flex-end;
@@ -298,29 +334,36 @@ input[type=range]::-webkit-slider-thumb {
 .modal {
   width: 100%;
   max-width: 420px;
-  background: rgba(15, 24, 52, 0.94);
+  background: rgba(15, 24, 52, 0.96);
   border: 1px solid var(--glass-border);
   border-radius: 22px;
   padding: 18px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.6);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   max-height: 86dvh;
   overflow-y: auto;
 }
-.modal h3 { margin: 0 0 2px; font-size: 18px; }
+.modal h3 { margin: 0; font-size: 18px; }
 .modal-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .modal-row .btn { flex: 1; }
-.gift-card {
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 12px;
-  padding: 10px 12px;
+.hint { font-size: 12px; opacity: 0.85; line-height: 1.45; }
+.steps-list {
+  margin: 0;
+  padding-left: 18px;
   font-size: 13px;
-  user-select: text;
+  line-height: 1.65;
+  opacity: 0.95;
 }
-.hint { font-size: 11px; opacity: 0.78; line-height: 1.4; }
+#share-preview {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: #081028;
+}
 </style>
 </head>
 <body>
@@ -356,11 +399,29 @@ input[type=range]::-webkit-slider-thumb {
 <div id="name-modal" class="modal-bg">
   <div class="modal">
     <h3>Your name for the card</h3>
-    <div class="hint">We'll put <strong>"Send gifts to [Your Name]"</strong> on your story image and copy your tree link automatically.</div>
-    <label>Your name<input id="share-name-input" type="text" maxlength="30" placeholder="e.g. Shivangi"></label>
+    <div class="hint">We'll write <strong>"Send gifts to [Your Name]"</strong> above the QR code.</div>
+    <label>Your name<input id="share-name-input" type="text" maxlength="30" placeholder="e.g. Arpit"></label>
     <div class="modal-row">
-      <button id="confirm-share" class="btn primary">Copy Link & Share Image</button>
+      <button id="confirm-share" class="btn primary">Continue</button>
       <button class="btn close-modal">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Share Tutorial Popup -->
+<div id="share-modal" class="modal-bg">
+  <div class="modal">
+    <h3>Ready to Share! 🎉</h3>
+    <img id="share-preview" alt="Story card preview">
+    <ol class="steps-list">
+      <li><strong>Link copied</strong> to your clipboard.</li>
+      <li>Tap <strong>Share Image</strong> to pick your app.</li>
+      <li>Post it and paste the link if you like!</li>
+    </ol>
+    <div class="modal-row">
+      <button id="native-share-now" class="btn primary">Share Image</button>
+      <button id="save-img-now" class="btn">Save Image</button>
+      <button class="btn close-modal">Done</button>
     </div>
   </div>
 </div>
@@ -368,13 +429,13 @@ input[type=range]::-webkit-slider-thumb {
 <!-- Send Gift Modal -->
 <div id="send-modal" class="modal-bg">
   <div class="modal">
-    <h3>🎁 Send a Sealed Gift</h3>
-    <div class="hint">Your message stays sealed under the tree until the unlock date.</div>
+    <h3>🎁 Send a Gift</h3>
+    <div class="hint">Your gift appears under the tree right away!</div>
     <label>Your name<input id="from" type="text" maxlength="40" placeholder="Anonymous"></label>
     <label>Message<textarea id="text" rows="3" maxlength="500" placeholder="Write a warm note..."></textarea></label>
     <label>Wrapping colour<input id="wrap" type="color" value="#c8243f"></label>
     <div class="modal-row">
-      <button id="send-submit" class="btn primary">Seal & Send</button>
+      <button id="send-submit" class="btn primary">Send Gift</button>
       <button id="del-gift" class="btn">Delete My Last</button>
       <button class="btn close-modal">Close</button>
     </div>
@@ -382,23 +443,16 @@ input[type=range]::-webkit-slider-thumb {
   </div>
 </div>
 
-<!-- Owner Modal -->
+<!-- Owner Switch-Device Modal (only for recipients/other devices) -->
 <div id="owner-modal" class="modal-bg">
   <div class="modal">
     <h3>🔑 Owner Access</h3>
-    <div class="hint">Your owner code is remembered on this device automatically.</div>
-    <label>Owner code
-      <div class="code-row">
-        <input id="owner-code" type="text" placeholder="Auto-filled on creator device">
-        <button id="copy-owner" class="btn" type="button">Copy</button>
-      </div>
-    </label>
+    <div class="hint">Already on the creator's device? It unlocks automatically. Use this only on a new device.</div>
+    <label>Owner code<input id="owner-code" type="text" placeholder="Paste owner code"></label>
     <div class="modal-row">
-      <button id="open-gifts" class="btn primary">Open Gifts</button>
-      <button id="unlock-edit" class="btn">Edit Tree</button>
+      <button id="unlock-edit" class="btn primary">Open My Tree</button>
       <button class="btn close-modal">Close</button>
     </div>
-    <div id="gifts-list"></div>
     <p id="owner-msg" class="hint" style="margin:0;white-space:pre-wrap;"></p>
   </div>
 </div>
@@ -410,14 +464,19 @@ input[type=range]::-webkit-slider-thumb {
 const APP_URL = 'https://evergreen-one-bice.vercel.app/';
 const SUPABASE_URL = 'https://dmdstcrbvxrssnvwewto.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ONLiPF8GtTZPoX87AliiJA_PN5M3nJZ';
+const ALWAYS_UNLOCKED_ISO = '2020-01-01T00:00:00.000Z';
 
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let slug = new URLSearchParams(location.search).get('t');
-let gifts = [];
-let ownerUnlocked = false;
+let gifts = [];          // public list: { id, sender, color }
+let unlockedMap = {};    // index -> message (when creator manually unlocks)
+let unlockedAll = false;
+let ownerUnlocked = !!(slug && localStorage.getItem('tree_owner_' + slug));
+let lastStoryBlob = null;
+let lastStoryUrl = '';
 
 const ownerKey = s => 'tree_owner_' + s;
 const getSavedCode = s => (s ? localStorage.getItem(ownerKey(s)) || '' : '');
@@ -473,12 +532,12 @@ const G = {
     ['topc','Topper colour','#ffe082']
   ],
   'View': [
-    ['ed','Panel height %',34,[24,62]],
+    ['ed','Panel height %',35,[24,62]],
     ['spin','Auto-rotate',3,[0,10]]
   ]
 };
 
-const def = { placed: [], unlock: '2026-12-25T00:00' };
+const def = { placed: [] };
 Object.values(G).forEach(rows => rows.forEach(([k,,v]) => def[k] = v));
 
 let s = { ...def }, hist = [], activeStep = 'Words';
@@ -490,11 +549,13 @@ if (!slug) {
 const stepKeys = Object.keys(G);
 function renderSteps() {
   $('steps').innerHTML = '';
-  [...stepKeys, 'Unlock'].forEach(name => {
+  const giftLabel = `Gifts (${gifts.length})`;
+  [...stepKeys, giftLabel].forEach(name => {
+    const key = name.startsWith('Gifts') ? 'Gifts' : name;
     const b = document.createElement('button');
-    b.className = 'step-btn' + (activeStep === name ? ' active' : '');
+    b.className = 'step-btn' + (activeStep === key ? ' active' : '');
     b.textContent = name;
-    b.onclick = () => { activeStep = name; renderSteps(); renderControls(); };
+    b.onclick = () => { activeStep = key; renderSteps(); renderControls(); };
     $('steps').append(b);
   });
 }
@@ -502,27 +563,47 @@ function renderSteps() {
 function renderControls() {
   const box = $('controls');
   box.innerHTML = '';
-  if (activeStep === 'Unlock') {
-    const saved = getSavedCode(slug);
-    const savedName = getOwnerName();
-    const g = document.createElement('div');
-    g.className = 'grid';
-    g.innerHTML = `
-      <label>Your name (for story card)<input id="owner-name-field" type="text" maxlength="30" value="${savedName}" placeholder="e.g. Shivangi"></label>
-      <label>Gifts unlock date<input id="unlock" type="datetime-local" value="${s.unlock || '2026-12-25T00:00'}"></label>
-      <label>Owner code (saved here)
-        <div class="code-row">
-          <input id="code" type="text" value="${saved}" placeholder="Auto-created on Share">
-          <button id="copy-code-inline" class="btn" type="button">Copy</button>
-        </div>
-      </label>
+
+  if (activeStep === 'Gifts') {
+    if (!slug) {
+      box.innerHTML = `<div class="hint">Tap <strong>Share</strong> once to create your tree link and start receiving gifts here in real time.</div>`;
+      return;
+    }
+    const header = document.createElement('div');
+    header.className = 'gifts-header';
+    header.innerHTML = `
+      <span class="hint" style="opacity:.95"><strong>${gifts.length}</strong> gift${gifts.length === 1 ? '' : 's'} received</span>
+      ${gifts.length ? `<button id="unlock-all-btn" class="btn primary" style="flex:none;min-width:0;padding:6px 12px;">Unlock All</button>` : ''}
     `;
-    box.append(g);
-    $('owner-name-field').oninput = e => setOwnerName(e.target.value);
-    $('unlock').onchange = e => { s.unlock = e.target.value; persist(); };
-    $('copy-code-inline').onclick = () => copyText($('code').value, 'Owner code copied!');
+    box.append(header);
+    if (!gifts.length) {
+      const empty = document.createElement('div');
+      empty.className = 'hint';
+      empty.textContent = 'No gifts yet. Share your tree link to get gifts!';
+      box.append(empty);
+      return;
+    }
+    if ($('unlock-all-btn')) {
+      $('unlock-all-btn').onclick = () => unlockGifts(true);
+    }
+    gifts.forEach((g, idx) => {
+      const card = document.createElement('div');
+      card.className = 'gift-item';
+      const isOpen = unlockedMap[idx] !== undefined;
+      card.innerHTML = `
+        <div class="gift-item-top">
+          <div><span class="gift-dot" style="background:${g.color || '#c8243f'}"></span><strong>${esc(g.sender)}</strong></div>
+          ${isOpen ? `<span class="hint" style="color:#ffe082">Unlocked</span>` : `<button class="btn" style="padding:4px 10px;font-size:11px;" data-idx="${idx}">Unlock</button>`}
+        </div>
+        ${isOpen ? `<div class="gift-msg">${esc(unlockedMap[idx])}</div>` : ''}
+      `;
+      const ub = card.querySelector('button[data-idx]');
+      if (ub) ub.onclick = () => unlockGifts(false, idx);
+      box.append(card);
+    });
     return;
   }
+
   const g = document.createElement('div');
   g.className = 'grid';
   for (const [k, label, , o] of G[activeStep]) {
@@ -543,11 +624,15 @@ function renderControls() {
   box.append(g);
 }
 
+function esc(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 function applyMode() {
   const isRecipient = !!slug && !ownerUnlocked;
   $('editor').style.display = isRecipient ? 'none' : 'flex';
   $('recipient-dock').style.display = isRecipient ? 'flex' : 'none';
-  $('owner-btn').style.display = slug ? 'flex' : 'none';
+  $('owner-btn').style.display = (slug && !ownerUnlocked) ? 'flex' : 'none';
   setTimeout(resizeStage, 20);
 }
 
@@ -591,6 +676,7 @@ function makePineTex() {
   tex.repeat.set(3, 2);
   return tex;
 }
+
 function makeGlowTex() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const ctx = c.getContext('2d');
@@ -601,8 +687,36 @@ function makeGlowTex() {
   ctx.fillStyle = g; ctx.fillRect(0,0,64,64);
   return new T.CanvasTexture(c);
 }
+
+// Realistic gift-wrap canvas texture (diagonal subtle pattern + sheen)
+const wrapTexCache = {};
+function makeGiftWrapTex(hex) {
+  if (wrapTexCache[hex]) return wrapTexCache[hex];
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = hex;
+  ctx.fillRect(0, 0, 128, 128);
+  // Subtle foil diagonal stripes
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 6;
+  for (let i = -128; i < 256; i += 24) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 128, 128); ctx.stroke();
+  }
+  // Tiny festive gold sparkles
+  ctx.fillStyle = 'rgba(255,225,140,0.35)';
+  for (let i = 0; i < 22; i++) {
+    ctx.beginPath();
+    ctx.arc(Math.random()*128, Math.random()*128, 1.8, 0, Math.PI*2);
+    ctx.fill();
+  }
+  const tex = new T.CanvasTexture(c);
+  wrapTexCache[hex] = tex;
+  return tex;
+}
+
 const pineTex = makePineTex();
 const glowTex = makeGlowTex();
+const ribbonMat = new T.MeshStandardMaterial({ color: '#f7d37a', metalness: 0.85, roughness: 0.22 });
 
 const mat = (c, m=0, rough=null, map=null) => new T.MeshStandardMaterial({
   color: c, metalness: m, roughness: rough !== null ? rough : 0.72 - m*0.58, map, side: T.DoubleSide
@@ -611,6 +725,41 @@ const mat = (c, m=0, rough=null, map=null) => new T.MeshStandardMaterial({
 let tree, bulbs = [], halos = [], snow, stars, boxes = [];
 const add = (g, m, x=0, y=0, z=0, p=tree) => { const o = new T.Mesh(g, m); o.position.set(x,y,z); p.add(o); return o; };
 const cyl = (a,b,h,n=32) => new T.CylinderGeometry(a,b,h,n);
+
+// Build a real-world wrapped gift box with crossed ribbon + top bow
+function createGiftBox(color, sender) {
+  const grp = new T.Group();
+  const sz = 0.34;
+  const body = new T.Mesh(
+    new T.BoxGeometry(sz, sz * 0.86, sz),
+    new T.MeshStandardMaterial({ map: makeGiftWrapTex(color), roughness: 0.38, metalness: 0.14 })
+  );
+  body.position.y = sz * 0.43;
+  grp.add(body);
+
+  // Crossed ribbons
+  const r1 = new T.Mesh(new T.BoxGeometry(sz + 0.015, sz * 0.88, 0.055), ribbonMat);
+  r1.position.y = sz * 0.43;
+  grp.add(r1);
+  const r2 = new T.Mesh(new T.BoxGeometry(0.055, sz * 0.88, sz + 0.015), ribbonMat);
+  r2.position.y = sz * 0.43;
+  grp.add(r2);
+
+  // Bow loops on top
+  const loopGeo = new T.TorusGeometry(0.055, 0.018, 8, 16);
+  const b1 = new T.Mesh(loopGeo, ribbonMat);
+  b1.position.set(-0.045, sz * 0.86 + 0.04, 0);
+  b1.rotation.set(0.35, 0.4, 0.6);
+  grp.add(b1);
+  const b2 = new T.Mesh(loopGeo, ribbonMat);
+  b2.position.set(0.045, sz * 0.86 + 0.04, 0);
+  b2.rotation.set(0.35, -0.4, -0.6);
+  grp.add(b2);
+
+  body.userData.from = sender;
+  grp.userData.from = sender;
+  return grp;
+}
 
 function shape(n) {
   if (n === 'Ball') return new T.SphereGeometry(1, 20, 16);
@@ -643,7 +792,12 @@ function cloud(n, size, y0, h, useGlow) {
 function build() {
   if (tree) {
     world.remove(tree);
-    tree.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map !== pineTex && o.material.map !== glowTex) o.material.dispose(); });
+    tree.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material && o.material !== ribbonMat && o.material.map !== pineTex && o.material.map !== glowTex) {
+        if (!Object.values(wrapTexCache).includes(o.material.map)) o.material.dispose();
+      }
+    });
   }
   tree = new T.Group();
   world.add(tree);
@@ -712,11 +866,14 @@ function build() {
     tree.add(halo);
   }
 
+  // Wrapped 3D gift boxes around the base
   boxes = gifts.map((g, i) => {
-    const a = i*2.4, r = 1.28 + (i%4)*0.24;
-    const o = add(new T.BoxGeometry(0.32, 0.32, 0.32), mat(g.color, 0.12, 0.45), Math.sin(a)*r, 0.16, Math.cos(a)*r);
-    o.userData.from = g.sender;
-    return o;
+    const a = i * 2.25 + 0.4, r = 1.25 + (i % 3) * 0.28;
+    const gb = createGiftBox(g.color || '#c8243f', g.sender);
+    gb.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+    gb.rotation.y = a + 0.5;
+    tree.add(gb);
+    return gb.children[0];
   });
 
   snow = cloud(s.snow, s.flake/50, 0, 7, true);
@@ -758,11 +915,12 @@ el.onpointerup = e => {
   if (moved) return;
   const r = el.getBoundingClientRect(), ray = new T.Raycaster();
   ray.setFromCamera({ x: (e.clientX - r.left)/r.width*2 - 1, y: 1 - (e.clientY - r.top)/r.height*2 }, C);
-  const hit = ray.intersectObjects(tree.children).find(h => h.object.isMesh);
+  const hit = ray.intersectObjects(tree.children, true).find(h => h.object.isMesh);
   if (!hit) return;
   if (boxes.includes(hit.object)) {
-    const msg = '🎁 A sealed gift from ' + hit.object.userData.from;
-    if (slug && !ownerUnlocked) alert(msg); else say(msg);
+    const msg = '🎁 Gift from ' + hit.object.userData.from;
+    if (slug && !ownerUnlocked) alert(msg);
+    else { activeStep = 'Gifts'; renderSteps(); renderControls(); say(msg + ' — tap Unlock in the Gifts tab!'); }
     return;
   }
   if (slug && !ownerUnlocked) return;
@@ -815,66 +973,97 @@ async function rpc(f, a) {
   if (error) throw new Error(error.message);
   return data;
 }
-async function load() {
+
+async function load(silent = false) {
   try {
     const d = await rpc('get_tree', { p_slug: slug });
-    if (!d) return say('Tree not found.');
-    s = { ...def, ...d.design };
-    gifts = d.gifts || [];
-    const u = new Date(d.unlock_at);
-    s.unlock = new Date(u - u.getTimezoneOffset()*6e4).toISOString().slice(0,16);
-    const saved = getSavedCode(slug);
-    if (saved) $('owner-code').value = saved;
-    renderControls(); apply(); applyMode();
-  } catch (e) { say(e.message); }
+    if (!d) { if (!silent) say('Tree not found.'); return; }
+    const countChanged = (d.gifts || []).length !== gifts.length;
+    if (!silent) {
+      s = { ...def, ...d.design };
+      gifts = d.gifts || [];
+      renderSteps();
+      renderControls();
+      apply();
+      applyMode();
+    } else if (countChanged) {
+      gifts = d.gifts || [];
+      renderSteps();
+      if (activeStep === 'Gifts') renderControls();
+      build();
+      if (ownerUnlocked) say('🎁 A new gift just arrived!');
+    }
+  } catch (e) { if (!silent) say(e.message); }
+}
+
+// Poll for new gifts every 5 seconds so creator sees gifts in real time
+setInterval(() => { if (slug) load(true); }, 5000);
+
+async function unlockGifts(all, singleIdx) {
+  try {
+    const code = getSavedCode(slug);
+    if (!code) return say('Open this tree from the device that created it.');
+    const list = await rpc('open_gifts', { p_slug: slug, p_code: code });
+    if (all) {
+      list.forEach((g, i) => unlockedMap[i] = g.message);
+      unlockedAll = true;
+    } else if (list[singleIdx]) {
+      unlockedMap[singleIdx] = list[singleIdx].message;
+    }
+    renderControls();
+  } catch (e) {
+    say(e.message || 'Could not unlock gifts.');
+  }
 }
 
 async function ensureSaved() {
-  const unlockIso = new Date((s.unlock || '2026-12-25T00:00')).toISOString();
-  const payload = { p_design: s, p_unlock: unlockIso };
+  const payload = { p_design: s, p_unlock: ALWAYS_UNLOCKED_ISO };
   if (!slug) {
     const d = await rpc('create_tree', payload);
     slug = d.slug;
     saveCode(slug, d.code);
-    $('owner-code').value = d.code;
     history.replaceState(0, '', '?t=' + slug);
     ownerUnlocked = true;
     applyMode();
     return d.code;
   }
-  const code = getSavedCode(slug) || $('code')?.value?.trim() || $('owner-code')?.value?.trim();
+  const code = getSavedCode(slug);
   if (code) {
-    saveCode(slug, code);
     await rpc('save_tree', { ...payload, p_slug: slug, p_code: code });
   }
   return code;
 }
 
-// Generate zoomed-in 1080x1920 Story Card with QR + white "Send gifts to [Name]" + arrow
+// Generate full-bleed 1080x1920 Story Card: smaller centered tree + QR directly on sky space + curved arrow
 function makeStoryBlob(url, ownerName) {
   return new Promise(resolve => {
     const prevPos = C.position.clone();
     const prevRot = world.rotation.y;
     const prevAspect = C.aspect;
-    const snapW = 1080, snapH = 1280;
     const prevSize = new T.Vector2();
     R.getSize(prevSize);
 
-    R.setSize(snapW, snapH, false);
-    C.aspect = snapW / snapH;
+    // Render full 1080x1920 transparent 3D scene zoomed out properly
+    R.setSize(1080, 1920, false);
+    C.aspect = 1080 / 1920;
     C.updateProjectionMatrix();
-    C.position.set(0, 2.75, 6.2);
-    C.lookAt(0, 2.15, 0);
+    C.position.set(0, 2.55, 11.4); // Full tree + star + snowy ground + gifts framed cleanly
+    C.lookAt(0, 1.35, 0);          // Push tree slightly upward to leave space for QR on the same canvas
     R.render(S, C);
 
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
     const ctx = cv.getContext('2d');
-    const bg = ctx.createLinearGradient(0, 0, 0, 1920);
-    bg.addColorStop(0, s.sky1); bg.addColorStop(1, s.sky2);
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1920);
 
-    // Draw zoomed-in tree
-    ctx.drawImage(R.domElement, 0, 170, snapW, snapH);
+    // Continuous night-sky gradient (no separate dark-blue block!)
+    const bg = ctx.createRadialGradient(540, 620, 80, 540, 960, 1280);
+    bg.addColorStop(0, s.sky2);
+    bg.addColorStop(0.68, s.sky1);
+    bg.addColorStop(1, '#050918');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Composite full 3D scene directly onto continuous sky
+    ctx.drawImage(R.domElement, 0, 0, 1080, 1920);
 
     // Restore live viewport
     R.setSize(prevSize.x, prevSize.y, false);
@@ -886,55 +1075,63 @@ function makeStoryBlob(url, ownerName) {
     // Heading
     ctx.fillStyle = s.ink;
     ctx.textAlign = 'center';
-    ctx.shadowColor = 'rgba(0,0,0,0.45)';
-    ctx.shadowBlur = 18;
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 20;
     ctx.font = `700 84px "${s.hfont}", serif`;
-    ctx.fillText(s.name, 540, 155);
+    ctx.fillText(s.name, 540, 175);
     ctx.shadowBlur = 0;
 
-    // QR Code Card
+    // QR Code directly inside the scene's lower snow/sky area
     const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
-    const count = qr.getModuleCount(), cell = 8, qrSize = count * cell;
-    const qrX = 540 - qrSize/2, qrY = 1495;
+    const count = qr.getModuleCount(), cell = 7, qrSize = count * cell;
+    const qrX = 540 - qrSize/2, qrY = 1480;
 
-    ctx.fillStyle = 'rgba(255,255,255,0.97)';
-    ctx.beginPath(); ctx.roundRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48, 28); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 26;
+    ctx.beginPath(); ctx.roundRect(qrX - 20, qrY - 20, qrSize + 40, qrSize + 40, 26); ctx.fill();
+    ctx.shadowBlur = 0;
+
     ctx.fillStyle = '#0a1230';
     for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) {
       if (qr.isDark(r, c)) ctx.fillRect(qrX + c*cell, qrY + r*cell, cell, cell);
     }
 
-    // White "Send gifts to [Name]" text + arrow pointing down to QR
+    // Stylish "Send gifts to [Name]" + smooth curved arrow pointing to QR
     const label = ownerName ? `Send gifts to ${ownerName}` : 'Send gifts now';
     ctx.fillStyle = '#ffffff';
     ctx.shadowColor = 'rgba(0,0,0,0.55)';
-    ctx.shadowBlur = 14;
-    ctx.font = '700 48px "DM Sans", sans-serif';
-    ctx.fillText(label, 540, qrY - 90);
+    ctx.shadowBlur = 16;
+    ctx.font = '700 66px "Dancing Script", "Caveat", cursive';
+    ctx.fillText(label, 505, qrY - 72);
     ctx.shadowBlur = 0;
 
+    // Smooth curved arrow swooping from right side of text down to top-right of QR
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 8;
+    ctx.lineWidth = 6.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(540, qrY - 72);
-    ctx.lineTo(540, qrY - 34);
-    ctx.moveTo(520, qrY - 52);
-    ctx.lineTo(540, qrY - 32);
-    ctx.lineTo(560, qrY - 52);
+    ctx.moveTo(745, qrY - 92);
+    ctx.quadraticCurveTo(800, qrY - 58, 705, qrY - 18);
+    ctx.stroke();
+    // Arrowhead
+    ctx.beginPath();
+    ctx.moveTo(725, qrY - 40);
+    ctx.lineTo(702, qrY - 17);
+    ctx.lineTo(732, qrY - 8);
     ctx.stroke();
 
-    // Small URL text beneath QR
-    ctx.fillStyle = 'rgba(255,255,255,0.88)';
-    ctx.font = '500 28px "DM Sans", sans-serif';
-    ctx.fillText(url.replace(/^https?:\/\//, ''), 540, qrY + qrSize + 72);
+    // Small clean URL beneath QR
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = '500 26px "DM Sans", sans-serif';
+    ctx.fillText(url.replace(/^https?:\/\//, ''), 540, qrY + qrSize + 58);
 
     cv.toBlob(blob => resolve(blob), 'image/png');
   });
 }
 
-async function performShare(ownerName) {
+async function prepareSharePopup(ownerName) {
   const btn = $('share-btn');
   const orig = btn.textContent;
   btn.textContent = 'Preparing…';
@@ -942,34 +1139,21 @@ async function performShare(ownerName) {
   try {
     await ensureSaved();
     const url = shareUrl();
-
-    // 1. Copy link to clipboard immediately
-    await copyText(url, 'Link copied! Opening image share…');
-
-    // 2. Build Story Card image
+    lastStoryUrl = url;
+    await copyText(url, '');
     const blob = await makeStoryBlob(url, ownerName);
-    const file = new File([blob], 'christmas-tree.png', { type: 'image/png' });
-
-    // 3. Share ONLY the image file so mobile apps never replace it with a text link
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file] });
-      say('Image shared! Tree link is copied to your clipboard.');
-    } else {
-      const a = document.createElement('a');
-      a.download = 'christmas-tree.png';
-      a.href = URL.createObjectURL(blob);
-      a.click();
-      say('Story image downloaded & tree link copied to clipboard!');
-    }
+    lastStoryBlob = blob;
+    $('share-preview').src = URL.createObjectURL(blob);
+    $('share-modal').classList.add('open');
+    say('Link copied! Pick how to share below.');
   } catch (e) {
-    if (e.name !== 'AbortError') say(e.message || 'Could not share.');
+    say(e.message || 'Could not prepare share card.');
   } finally {
     btn.textContent = orig;
     btn.disabled = false;
   }
 }
 
-// Single Share Button: ask name once if not saved, otherwise share right away
 $('share-btn').onclick = () => {
   const savedName = getOwnerName();
   if (!savedName) {
@@ -977,7 +1161,7 @@ $('share-btn').onclick = () => {
     $('name-modal').classList.add('open');
     setTimeout(() => $('share-name-input').focus(), 50);
   } else {
-    performShare(savedName);
+    prepareSharePopup(savedName);
   }
 };
 
@@ -986,19 +1170,41 @@ $('confirm-share').onclick = () => {
   if (!name) return $('share-name-input').focus();
   setOwnerName(name);
   $('name-modal').classList.remove('open');
-  performShare(name);
+  prepareSharePopup(name);
+};
+
+// Trigger native share sheet directly from user click (retry approach)
+$('native-share-now').onclick = async () => {
+  if (!lastStoryBlob) return;
+  const file = new File([lastStoryBlob], 'christmas-tree.png', { type: 'image/png' });
+  try {
+    await copyText(lastStoryUrl, '');
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+    } else if (navigator.share) {
+      await navigator.share({ title: s.name, url: lastStoryUrl });
+    } else {
+      $('save-img-now').click();
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') say('Tap Save Image to download it.');
+  }
+};
+
+$('save-img-now').onclick = () => {
+  if (!lastStoryBlob) return;
+  const a = document.createElement('a');
+  a.download = 'christmas-tree.png';
+  a.href = URL.createObjectURL(lastStoryBlob);
+  a.click();
+  say('Saved! Post it anywhere and paste your copied link.');
 };
 
 // Modals
 document.querySelectorAll('.close-modal').forEach(b => b.onclick = () => document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')));
 $('open-send').onclick = () => $('send-modal').classList.add('open');
 $('make-own').onclick = () => { location.href = APP_URL; };
-$('owner-btn').onclick = () => {
-  const saved = getSavedCode(slug);
-  if (saved) $('owner-code').value = saved;
-  $('owner-modal').classList.add('open');
-};
-$('copy-owner').onclick = () => copyText($('owner-code').value.trim(), 'Owner code copied!');
+$('owner-btn').onclick = () => $('owner-modal').classList.add('open');
 
 $('send-submit').onclick = async () => {
   try {
@@ -1011,8 +1217,8 @@ $('send-submit').onclick = async () => {
     });
     localStorage.gift = JSON.stringify(d);
     $('text').value = '';
-    await load();
-    $('send-msg').textContent = '🎁 Gift sealed under the tree!';
+    await load(false);
+    $('send-msg').textContent = '🎁 Gift placed under the tree!';
   } catch (e) { $('send-msg').textContent = e.message; }
 };
 
@@ -1021,21 +1227,9 @@ $('del-gift').onclick = async () => {
     const g = JSON.parse(localStorage.gift || 'null');
     if (!g) return $('send-msg').textContent = 'No recent gift to delete.';
     const ok = await rpc('delete_gift', { p_id: g.id, p_token: g.token });
-    await load();
+    await load(false);
     $('send-msg').textContent = ok ? 'Gift deleted.' : 'Could not delete (over 24h or already gone).';
   } catch (e) { $('send-msg').textContent = e.message; }
-};
-
-$('open-gifts').onclick = async () => {
-  try {
-    const code = $('owner-code').value.trim();
-    saveCode(slug, code);
-    const list = await rpc('open_gifts', { p_slug: slug, p_code: code });
-    $('owner-msg').textContent = '';
-    $('gifts-list').innerHTML = list.length
-      ? list.map(g => `<div class="gift-card"><strong>🎁 ${g.sender}</strong><br>${g.message.replace(/</g,'&lt;')}</div>`).join('')
-      : '<div class="hint">No gifts yet.</div>';
-  } catch (e) { $('owner-msg').textContent = e.message; }
 };
 
 $('unlock-edit').onclick = () => {
@@ -1045,7 +1239,7 @@ $('unlock-edit').onclick = () => {
   ownerUnlocked = true;
   $('owner-modal').classList.remove('open');
   applyMode();
-  activeStep = 'Unlock'; renderSteps(); renderControls();
+  activeStep = 'Gifts'; renderSteps(); renderControls();
 };
 
 // Init
@@ -1053,7 +1247,7 @@ renderSteps();
 renderControls();
 applyMode();
 apply();
-if (slug) load();
+if (slug) load(false);
 
 // Render Loop
 const multi = ['#ff4d5a','#5dff8f','#55aaff','#ffd34d'];
